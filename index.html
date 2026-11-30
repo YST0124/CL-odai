@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CL トークお題ガチャ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, gentle, for shy students
+   IDEA a capsule-toy machine: turn the knob, a capsule pops open with a topic
+   PICTURE the gacha machine, then the open capsule card with the topic
+   COLOUR fixed pastel: mint ground #e7f5ef, ink #33363f, coral #e8705f, capsule colours
+   TYPE M PLUS Rounded 1c
+   LAYOUT one column: title, machine, capsule card, level chips, big button */
+:root{color-scheme:light;--bg:#e7f5ef;--ink:#33363f;--coral:#e8705f;--green:#3f9d7c;--mute:#5d6270}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+main{max-width:480px;margin:0 auto;padding:18px 16px 28px;display:flex;flex-direction:column;gap:14px}
+header p{margin:0;font-size:13px;font-weight:800;color:var(--green)}
+header h1{margin:0;font-size:clamp(28px,8vw,36px);font-weight:800;line-height:1.1}
+header h1 span{color:var(--coral)}
+.stage{display:flex;align-items:flex-end;gap:12px}
+.machine{width:120px;flex:none}
+.machine.spin{animation:wob .6s}
+.knob{transform-origin:62px 140px}
+.machine.spin .knob{animation:turn .6s}
+@keyframes wob{20%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}80%{transform:rotate(-1deg)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+.card{flex:1;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 5px 0 #c9e6da;min-height:300px;display:flex;flex-direction:column}
+.cap{height:30px;background:var(--cap,#ffd66b);transition:background .3s}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--mute)}
+.lv{padding:3px 10px;border-radius:99px;background:var(--bg);color:var(--green);white-space:nowrap}
+.q{margin:4px 0 0;font-size:clamp(22px,6vw,27px);font-weight:800;line-height:1.4;text-wrap:balance}
+.en{margin:0;color:var(--mute);font-size:15px;font-weight:500}
+.hint{margin-top:auto;padding:10px 12px;border-radius:12px;background:#fff6e0;font-size:14px;font-weight:500}
+.hint b{color:var(--coral)}
+.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.wait .q{color:var(--mute)}
+.levels{display:flex;gap:8px;flex-wrap:wrap}
+.levels button{flex:1;min-height:44px;border:2px solid #c9e6da;background:#fff;color:var(--ink);font:700 15px "M PLUS Rounded 1c",sans-serif;border-radius:99px;cursor:pointer}
+.levels button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.draw{min-height:60px;border:0;border-radius:99px;background:var(--coral);color:#fff;font:800 21px "M PLUS Rounded 1c",sans-serif;cursor:pointer;box-shadow:0 5px 0 #c4584a}
+.draw:active{transform:translateY(4px);box-shadow:0 1px 0 #c4584a}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.tips{background:#fff;border-radius:16px;padding:12px 16px;font-size:14px}
+.tips summary{font-weight:800;cursor:pointer;min-height:28px}
+.tips ul{margin:8px 0 0;padding-left:1.2em}
+.tips li{margin:4px 0}
+footer{font-size:13px;text-align:center;color:var(--mute)}
+@media(max-width:380px){.machine{width:96px}}
+@media(prefers-reduced-motion:reduce){.machine.spin,.machine.spin .knob,.pop{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p>文京学院大学 チャットラウンジ（CL）</p>
+<h1>トークお題<span>ガチャ</span></h1>
+</header>
+
+<div class="stage">
+<svg class="machine" id="machine" viewBox="0 0 124 190" aria-hidden="true">
+<rect x="14" y="98" width="96" height="86" rx="12" fill="#ff9f8f"/>
+<circle cx="62" cy="54" r="48" fill="#fff" stroke="#33363f" stroke-width="3"/>
+<circle cx="44" cy="74" r="14" fill="#ffd66b"/><circle cx="76" cy="76" r="14" fill="#8fd3f0"/>
+<circle cx="58" cy="48" r="14" fill="#b7a6f0"/><circle cx="88" cy="46" r="12" fill="#ffb3c7"/>
+<circle cx="32" cy="46" r="12" fill="#8fdcb8"/><circle cx="66" cy="20" r="11" fill="#ffd66b"/>
+<circle cx="62" cy="54" r="48" fill="none" stroke="#33363f" stroke-width="3"/>
+<g class="knob"><circle cx="62" cy="140" r="15" fill="#fff" stroke="#33363f" stroke-width="2.5"/><rect x="58" y="126" width="8" height="28" rx="4" fill="#33363f"/></g>
+<rect x="76" y="160" width="26" height="18" rx="5" fill="#33363f"/>
+</svg>
+<section class="card wait" id="card" aria-live="polite">
+<div class="cap" id="cap"></div>
+<div class="body">
+<div class="top"><span id="no">まだ引いてないよ</span><span class="lv" id="lv">？</span></div>
+<p class="q" id="q">ボタンを押して、ガチャをまわそう！</p>
+<p class="en" id="en">Turn the gacha to get a topic.</p>
+<div class="hint" id="hint"><b>ヒント：</b>出たお題をチャットパートナーに見せるだけでOK</div>
+</div>
+</section>
+</div>
+
+<div class="levels" role="group" aria-label="レベル">
+<button id="lv-all" data-l="all" aria-pressed="true">ぜんぶ</button>
+<button id="lv-1" data-l="1" aria-pressed="false">かんたん</button>
+<button id="lv-2" data-l="2" aria-pressed="false">ふつう</button>
+<button id="lv-3" data-l="3" aria-pressed="false">ちょいむず</button>
+</div>
+<button class="draw" id="draw">ガチャをまわす</button>
+
+<details class="tips">
+<summary>話す前のおまもりフレーズ</summary>
+<ul>
+<li>聞き返す：“Sorry, could you say that again?”</li>
+<li>考える時間：“Let me think…”</li>
+<li>相手にも聞く：“How about you?”</li>
+<li>単語が出ない：日本語・ジェスチャー・スマホの写真でOK</li>
+</ul>
+</details>
+<footer>文京学院大学 チャットラウンジ ／ 無料・英語が苦手でもOK</footer>
+</main>
+
+<script>
+// ===== 管理者の設定はここだけ =====
+// Googleスプレッドシートを「ウェブに公開」→「CSV」で出したURLを、下の " " の中に貼る。
+// 空のままだと、下に書いてある最初のお題（32問）が使われます。
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQHBrSpDd1PoXyBaPkueswQOoIS9pnRzHy0kAWd5QwDq-dzi7UetGpP_xvC5Yszqcg0eFhQhKKZ9d4f/pub?output=csv";
+// ==================================
+{
+let T=[
+[1,"朝ごはん、何派？","What do you usually eat for breakfast?","“In my country, …” と言うと話が広がる"],
+[1,"今いちばんハマっているものは？","What are you into these days?","スマホの写真を見せながらでOK"],
+[1,"コンビニで必ず買うものは？","What do you always buy at a convenience store?","相手の国のコンビニ事情も聞いてみよう"],
+[1,"犬派？猫派？それ以外？","Dogs, cats, or something else?","“Why?” と理由を聞くと盛り上がる"],
+[1,"最近いちばん笑ったことは？","What made you laugh recently?","短くてOK。“It was so funny!”"],
+[1,"休みの日、何してる？","What do you do on your days off?","“Me too!” で一気に仲良くなれる"],
+[1,"好きな食べ物を3つ言うなら？","If you had to pick three favorite foods?","相手の国のおすすめ料理も聞こう"],
+[1,"日本でびっくりしたことは？","What surprised you in Japan?","チャットパートナーに聞くと面白い話が出る"],
+[1,"よく聴く音楽は？","What music do you listen to?","アプリのプレイリストを見せ合おう"],
+[1,"朝型？夜型？","Are you a morning person or a night owl?","“I can't wake up early…” は万国共通"],
+[2,"無人島に1つだけ持っていくなら？","If you could bring only one thing to a desert island?","答えより「理由」が大事"],
+[2,"1日だけ別の国の人になれるなら、どこ？","If you could live in another country for a day, where?","その国で何をしたいかも話そう"],
+[2,"あなたの国の「当たり前」で、日本と違うことは？","What is normal in your country but different in Japan?","自分の地元の当たり前も紹介しよう"],
+[2,"子どものころの夢は？","What did you want to be as a child?","“When I was a kid, …” で始めよう"],
+[2,"人生で一番おいしかったものは？","What's the best thing you've ever eaten?","どこで食べたかも聞こう"],
+[2,"10万円もらったら何に使う？","What would you do with 100,000 yen?","すぐ使う派？貯金派？"],
+[2,"あなたの国でおすすめの観光地は？","What place in your country should I visit?","地図アプリで場所を見せてもらおう"],
+[2,"最近買ってよかったものは？","What's the best thing you bought recently?","値段の話もOK（言える範囲で）"],
+[2,"もし魔法が1つ使えるなら？","If you could use one kind of magic?","「時間を止める」は人気No.1？"],
+[2,"日本語・英語で好きな言葉は？","What's your favorite word in Japanese or English?","発音を教え合おう"],
+[2,"あなたの国の「縁起がいい・悪い」ものは？","What brings good or bad luck in your country?","数字・色・食べ物などで比べよう"],
+[2,"学生時代の部活や習いごとは？","What clubs or lessons did you do at school?","日本の「部活」は外国でめずらしいことも"],
+[3,"タイムマシンがあるなら、過去？未来？","Time machine: past or future?","いつ・どこに行くかまで決めよう"],
+[3,"10年後の自分にひとことメッセージ","A message to yourself in 10 years","“I hope you are…” で書いてみよう"],
+[3,"「これだけは譲れない」こだわりは？","What's one thing you never compromise on?","小さいこだわりほど面白い"],
+[3,"日本の好きなところ・不思議なところは？","What do you like or find strange about Japan?","正直に話してもらうのがコツ"],
+[3,"人生を変えた出会いや出来事は？","A person or moment that changed your life?","話せる範囲でOK"],
+[3,"世界共通の祝日を1つ作るなら？","If you made one new world holiday, what would it be?","名前と過ごし方も決めよう"],
+[3,"自分の国の料理を1つ、相手にプレゼンして！","Pitch one dish from your country!","味・材料・食べ方を説明しよう"],
+[3,"AIがなんでもしてくれる未来、うれしい？こわい？","Is a future where AI does everything exciting or scary?","賛成・反対どちらでもOK"],
+[3,"自分を動物にたとえると？","If you were an animal, what would you be?","相手に決めてもらうのも面白い"],
+[3,"あなたの街を30秒でCMして！","Make a 30-second ad for your hometown!","キャッチコピーを一緒に考えよう"]
+];
+const L={1:"かんたん",2:"ふつう",3:"ちょいむず"};
+const LV={"1":1,"2":2,"3":3,"かんたん":1,"ふつう":2,"ちょいむず":3,"初級":1,"中級":2,"上級":3};
+function parseCSV(text){
+  const out=[];let row=[],f="",q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c=='"'){if(text[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;
+    else if(c==','){row.push(f);f=""}
+    else if(c=='\n'||c=='\r'){if(c=='\r'&&text[i+1]=='\n')i++;row.push(f);out.push(row);row=[];f=""}
+    else f+=c;
+  }
+  if(f||row.length){row.push(f);out.push(row)}
+  return out;
+}
+async function load(){
+  if(!SHEET_CSV_URL)return;
+  try{
+    const r=await fetch(SHEET_CSV_URL,{cache:"no-store"});
+    if(!r.ok)throw 0;
+    const buf=await r.arrayBuffer();
+    let text;
+    try{text=new TextDecoder("utf-8",{fatal:true}).decode(buf)}
+    catch(e){text=new TextDecoder("shift_jis").decode(buf)}
+    const rows=parseCSV(text.replace(/^\uFEFF/,"")).slice(1)
+      .map(x=>[LV[(x[0]||"").trim()]||1,(x[1]||"").trim(),(x[2]||"").trim(),(x[3]||"").trim()])
+      .filter(x=>x[1]);
+    if(rows.length)T=rows;
+  }catch(e){/* 読み込めないときは最初のお題を使う */}
+}
+load();
+const C=["#ffd66b","#8fd3f0","#b7a6f0","#ffb3c7","#8fdcb8","#ff9f8f"];
+const $=id=>document.getElementById(id);
+let lv="all",count=0,last=-1;
+function show(){
+  let pool=T.map((t,i)=>i).filter(i=>lv==="all"||String(T[i][0])===lv);
+  if(!pool.length)pool=T.map((t,i)=>i);
+  let i;do{i=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&i===last);
+  last=i;count++;
+  const t=T[i],c=$("card");
+  c.classList.remove("wait","pop");void c.offsetWidth;c.classList.add("pop");
+  $("cap").style.setProperty("--cap",C[count%C.length]);
+  $("no").textContent=count+"回目";
+  $("lv").textContent=L[t[0]];
+  $("q").textContent=t[1];
+  $("en").textContent=t[2];
+  $("en").hidden=!t[2];
+  $("hint").textContent="";
+  $("hint").hidden=!t[3];
+  const b=document.createElement("b");b.textContent="ヒント：";
+  $("hint").append(b,document.createTextNode(t[3]));
+}
+$("draw").addEventListener("click",()=>{
+  const m=$("machine");m.classList.remove("spin");void m.getBoundingClientRect();m.classList.add("spin");
+  setTimeout(show,350);
+  $("draw").textContent="もう1回まわす";
+});
+document.querySelectorAll(".levels button").forEach(b=>b.addEventListener("click",()=>{
+  lv=b.dataset.l;
+  document.querySelectorAll(".levels button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+}));
+}
+</script>
+</body>
+</html>
